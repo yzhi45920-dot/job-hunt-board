@@ -16,16 +16,23 @@ description: 把招聘平台（如 BOSS 直聘）的岗位搜索结果，筛成�
 
 ## 工作流
 
-### 第 0 步 先拿到用户画像（没有画像不要开跑）
+### 第 0 步 先让用户交简历、登录 BOSS（首次调用就从这里开始）
 
-本技能不预设任何人。开始前必须先有 `profile.json`，缺了就**问用户**，不要替他假设"大概住市中心""应该会剪映"：
+**不要先问城市，不要先去开浏览器。** 第一句就把这两件事讲清楚，然后等他：
+
+1. **要简历** —— Word / PDF / 截图 / 直接贴文字都行。用来看他会什么、能投哪一档、读 JD 时门槛够不够。
+2. **让他登录 BOSS 直聘** —— 扫码只能他本人做；没登录态拿不到完整列表，更读不到 JD 正文。
+
+可直接发送的话术、以及"没简历 / 简历是图 / 说他已登录 / 登录掉线 / 拒绝登录"的处理分支见
+[references/kickoff.md](references/kickoff.md)。登录后必须重新观察页面再取元素，不要复用登录前的引用。
+
+两件事齐了，再补画像剩下的信息（缺了就问，不要替他假设"大概住市中心""应该会剪映"）：
 
 1. 目标城市 + 岗位方向（1-3 个关键词）
 2. 期望薪资区间 + 薪资下限（低于多少不投）
-3. **住处**——要具体到小区，并让他提供经纬度；这是通勤实测的起点，没有它就判断不了通勤
+3. **住处**——具体到小区，并让他提供经纬度；这是通勤实测的起点，没有它就判断不了通勤
 4. 能接受的最远单程通勤（分钟）
 5. 会什么工具、做过什么项目（决定哪些技能加分）
-6. 简历：用户上传了就读取要点（学校、专业、实习、作品、会用的软件）；没有简历就靠 1-5 问出来
 
 拿到画像后编译成筛选口径，**不要手写 config.json**：
 
@@ -92,6 +99,7 @@ python3 scripts/render_board.py --data jobs.json --out ./看板 --png
 
 ## 交付前自查
 
+- [ ] 开跑前已经要到简历、并确认用户已登录 BOSS（不是"他说登录了"就算，要看到岗位卡片）
 - [ ] 跑之前有 `profile.json`，`config.json` 由 `setup.py` 生成而不是手写
 - [ ] 每条岗位都有 `href`，随手点两张确认能打开
 - [ ] 通勤数字都能对应到一次真实查询
@@ -101,7 +109,8 @@ python3 scripts/render_board.py --data jobs.json --out ./看板 --png
 
 ## 参考文件
 
-- [references/onboarding.md](references/onboarding.md) — 新人上手：要准备什么、五步跑通、卡点排查
+- [references/kickoff.md](references/kickoff.md) — 首轮话术：先要简历、再让用户登录 BOSS，含各种应对分支
+- [references/onboarding.md](references/onboarding.md) — 新人上手：要准备什么、六步跑通、卡点排查
 - [references/pitfalls.md](references/pitfalls.md) — 采集与判断的踩坑清单
 - [references/config.md](references/config.md) — 筛选口径字段说明 + 通勤实测表模板
 - [assets/example_jobs.json](assets/example_jobs.json) — `jobs.json` 完整示例

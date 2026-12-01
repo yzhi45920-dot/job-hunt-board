@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>求职岗位看板 · 开工指南</title>
+<style>
+  :root{
+    --ink:#14110F; --ink-2:#3D3733; --ink-3:#7A716A;
+    --paper:#F6F4EF; --card:#FFFFFF; --line:#E3DDD3;
+    --gold:#B8894A; --green:#1E5A4B; --warn:#B4472F;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:17px; line-height:1.8; letter-spacing:.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 28px}
+
+  /* ---------- 头部 ---------- */
+  header{padding:72px 0 44px;border-bottom:1px solid var(--line)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:13px;letter-spacing:.18em;color:var(--gold);font-weight:700;
+    text-transform:uppercase;margin-bottom:22px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--gold);display:block}
+  h1{font-size:clamp(32px,5.2vw,50px);line-height:1.24;font-weight:800;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--green)}
+  .lede{margin-top:20px;font-size:18px;color:var(--ink-2);line-height:1.8;max-width:44em}
+  .meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:13.5px;color:var(--ink-2);
+  }
+  .pill b{font-weight:700;color:var(--ink)}
+
+  /* ---------- 概览清单 ---------- */
+  .quick{margin:34px 0 6px}
+  .quick .row{
+    display:grid;grid-template-columns:44px 1fr auto;gap:18px;align-items:baseline;
+    padding:16px 2px;border-bottom:1px solid var(--line);
+  }
+  .quick .n{font-family:var(--mono);font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.08em}
+  .quick .t{font-size:16.5px;font-weight:700;color:var(--ink)}
+  .quick .t span{display:block;font-weight:400;font-size:13.5px;color:var(--ink-3);margin-top:3px;line-height:1.65}
+  .quick .cost{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+
+  /* ---------- 步骤 ---------- */
+  section.step{padding:54px 0;border-bottom:1px solid var(--line)}
+  .step-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:8px}
+  .big{
+    font-family:var(--mono);font-size:40px;line-height:1;font-weight:700;color:var(--gold);
+    letter-spacing:-.03em;flex:0 0 auto;padding-top:4px;
+  }
+  .step-title{font-size:27px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+  .step-sub{margin-top:4px;font-size:14.5px;color:var(--ink-3)}
+  .step p{margin:18px 0;color:var(--ink-2)}
+  .step p strong{color:var(--ink);font-weight:700}
+
+  ol.flow{list-style:none;counter-reset:f;margin:22px 0;display:flex;flex-direction:column;gap:2px}
+  ol.flow li{
+    counter-increment:f;position:relative;padding:14px 0 14px 44px;border-bottom:1px solid #EDE8E0;
+    font-size:16px;color:var(--ink-2);
+  }
+  ol.flow li:last-child{border-bottom:0}
+  ol.flow li::before{
+    content:counter(f);position:absolute;left:0;top:13px;
+    width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--gold);
+    color:var(--gold);font-family:var(--mono);font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  ol.flow li b{color:var(--ink);font-weight:700}
+
+  .callout{
+    border-left:3px solid var(--green);background:#fff;border-radius:0 12px 12px 0;
+    padding:16px 20px;margin:24px 0;font-size:15.5px;color:var(--ink-2);
+  }
+  .callout.warn{border-left-color:var(--warn)}
+  .callout .k{display:block;font-weight:800;color:var(--ink);margin-bottom:4px;font-size:14px;letter-spacing:.02em}
+
+  code{
+    font-family:var(--mono);font-size:14px;background:#EDE8E0;color:#4A3F32;
+    padding:2px 6px;border-radius:5px;
+  }
+  pre{
+    background:#1D1A17;color:#EFE9E1;border-radius:12px;padding:18px 20px;overflow-x:auto;
+    font-family:var(--mono);font-size:13.5px;line-height:1.85;margin:20px 0;
+  }
+  pre .c{color:#8C8279}
+  pre .g{color:#D6B072}
+
+  table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14.5px;background:#fff;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{
+    text-align:left;font-weight:700;font-size:13px;letter-spacing:.06em;color:var(--ink-3);
+    padding:12px 14px;background:#FBF9F4;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:13px 14px;border-bottom:1px solid #F0EBE3;color:var(--ink-2);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.k{font-weight:700;color:var(--ink);white-space:nowrap}
+  td .bad{color:var(--warn);font-size:13.5px}
+
+  /* ---------- 判定 ---------- */
+  .checks{list-style:none;margin:20px 0;display:flex;flex-direction:column;gap:10px}
+  .checks li{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink-2);
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .checks .box{flex:0 0 auto;width:18px;height:18px;border:1.5px solid var(--gold);border-radius:4px;margin-top:4px}
+
+  footer{padding:44px 0 64px;color:var(--ink-3);font-size:13.5px}
+  footer .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+  footer b{color:var(--ink-2)}
+
+  @media (max-width:720px){
+    body{font-size:16px}
+    .wrap{padding:0 20px}
+    header{padding:48px 0 32px}
+    .overview{grid-template-columns:1fr}
+    .step{padding:40px 0}
+    .big{font-size:32px}
+    .step-title{font-size:22px}
+    table{font-size:13.5px}
+    th,td{padding:10px 11px}
+  }
+  @media print{
+    body{background:#fff}
+    header,section.step{border-color:#ccc;page-break-inside:avoid}
+    pre{background:#f4f4f4;color:#111;border:1px solid #ddd}
+    .ov,.checks li,table{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== 头部 ===== -->
+<header>
+  <div class="eyebrow">求职岗位看板 · 新人上手</div>
+  <h1>开工前，先做完<br><em>这五件事</em></h1>
+  <p class="lede">前两件只有你本人能做——把简历交出去、把 BOSS 登录上。后三件是把你的情况告诉这套工具。五件都做完，采集、打分、出看板就全自动了。</p>
+  <div class="meta">
+    <span class="pill"><b>①</b> 交简历</span>
+    <span class="pill"><b>②</b> 登录 BOSS</span>
+    <span class="pill"><b>③</b> 取住处坐标</span>
+    <span class="pill"><b>④</b> 填一份画像</span>
+    <span class="pill"><b>⑤</b> 测通勤</span>
+    <span class="pill">合计约 <b>40 分钟</b></span>
+  </div>
+</header>
+
+<!-- ===== 概览 ===== -->
+<div class="quick">
+  <div class="row">
+    <div class="n">01</div>
+    <div class="t"><span style="display:block;font-weight:700;font-size:16.5px;color:#14110F">交简历</span><span>决定哪些技能加分、岗位门槛你够不够得着。后补会返工。</span></div>
+    <div class="cost">2 分钟</div>
+  </div>
+  <div class="row">
+    <div class="n">02</div>
+    <div class="t"><span style="display:block;font-weight:700;font-size:16.5px;color:#14110F">登录 BOSS 直聘</span><span>扫码只能你本人做。没登录读不到 JD 正文。</span></div>
+    <div class="cost">1 分钟</div>
+  </div>
+  <div class="row">
+    <div class="n">03</div>
+    <div class="t"><span style="display:block;font-weight:700;font-size:16.5px;color:#14110F">取住处坐标</span><span>所有通勤数字的起点，写反了整张看板失效。</span></div>
+    <div class="cost">3 分钟</div>
+  </div>
+  <div class="row">
+    <div class="n">04</div>
+    <div class="t"><span style="display:block;font-weight:700;font-size:16.5px;color:#14110F">填一份画像</span><span>城市、方向、期望薪资、会的工具，决定筛谁留谁。</span></div>
+    <div class="cost">10 分钟</div>
+  </div>
+  <div class="row">
+    <div class="n">05</div>
+    <div class="t"><span style="display:block;font-weight:700;font-size:16.5px;color:#14110F">测通勤</span><span>从家门口到公司楼下的真实分钟数，决定推荐顺序。</span></div>
+    <div class="cost">每片区 1 分钟</div>
+  </div>
+</div>
+
+<!-- ===== 01 交简历 ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">01</div>
+    <div>
+      <div class="step-title">交简历</div>
+      <div class="step-sub">什么格式都行，截图、贴文字也算</div>
+    </div>
+  </div>
+
+  <p>把简历发给助手。Word、PDF、手机截图、或者直接把内容贴进对话框，都行。没有现成简历就口述：学校、专业、实习做过什么、会哪些软件、作品链接在哪。</p>
+
+  <p>它不会被喂进脚本跑分，但决定两件事：<strong>匹配分怎么算</strong>（你剪过短剧，短剧类岗位就加分）、<strong>读 JD 时门槛够不够</strong>（要求两年经验、要会拍会剪，你够不够得着）。</p>
+
+  <div class="callout">
+    <span class="k">先交简历，再谈别的</span>
+    这件事放在最后做会返工：等采集完、看完岗位再补简历，加分规则得重算，前面的排序全要重来。
+  </div>
+
+  <p>隐私边界：简历只用于这次筛选和判断，不会上传到任何招聘平台，也不会写进最后的看板或数据文件。</p>
+</section>
+
+<!-- ===== 02 登录 BOSS ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">02</div>
+    <div>
+      <div class="step-title">登录 BOSS 直聘</div>
+      <div class="step-sub">扫码这一步只能你本人做</div>
+    </div>
+  </div>
+
+  <p>助手会打开 <code>zhipin.com</code> 的搜索结果页。如果看到二维码或手机号登录框，用手机扫码登录，登完跟助手说一声。</p>
+
+  <p>必须登录的原因很实在：<strong>没登录态，岗位列表是残缺的，岗位详情（JD 正文）也打不开</strong>。读不到 JD，就只能按标题和标签筛，那和直接刷招聘 App 没有区别。</p>
+
+  <div class="callout">
+    <span class="k">怎么确认真的登上了</span>
+    看搜索结果页：能成行出现岗位名 + 公司名，就是登录成功；页面上只有二维码、或者列表一直显示「加载中」，就是还没登。
+  </div>
+
+  <p>登录态是会话级的。换设备、重启浏览器、隔天再跑，可能都要重新扫码；如果中途被弹回登录页，停下重登一次，别靠反复刷新绕过。</p>
+</section>
+
+<!-- ===== 03 取坐标 ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">03</div>
+    <div>
+      <div class="step-title">取住处坐标</div>
+      <div class="step-sub">只要小区级，不要门牌号</div>
+    </div>
+  </div>
+
+  <p>用地图 App 或网页地图，搜你住的小区名字，点开详情就能看到一串经纬度，记成两个数字。</p>
+
+  <ol class="flow">
+    <li><b>搜小区</b>：在高德或百度地图里搜「XX小区」，点中那个点。</li>
+    <li><b>看坐标</b>：详情面板底部会显示经纬度，形如 <code>30.4356, 104.0836</code>。</li>
+    <li><b>按「纬度, 经度」记下来</b>：第一个数是纬度（中国在 18–53 之间），第二个是经度（73–135 之间）。</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="k">最常见的一个错：把两个数写反</span>
+    写反了不会报错，只会算出一个三百公里外的通勤时间，然后所有岗位都被判「过远」剔除。填完看一眼数字大小：中国境内的纬度是两位数开头，经度是三位数，很容易分辨。
+  </div>
+
+  <p>精度到小区就够，写到具体楼栋反而没必要——通勤本来就有几百米的浮动。</p>
+</section>
+
+<!-- ===== STEP 2 ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">04</div>
+    <div>
+      <div class="step-title">填一份画像</div>
+      <div class="step-sub">profile.json 是你和这套工具之间唯一的接口</div>
+    </div>
+  </div>
+
+  <p>生成模板，复制一份，按自己的情况改这十来个字段。改完跑一次编译，它会自动变成筛选口径，并告诉你还差什么。</p>
+
+<pre><span class="c"># 1. 生成模板</span>
+python3 scripts/setup.py --template
+
+<span class="c"># 2. 复制并修改</span>
+cp profile.example.json profile.json
+
+<span class="c"># 3. 编译成筛选口径（会列出还缺什么）</span>
+python3 scripts/setup.py --profile profile.json --out config.json</pre>
+
+  <table>
+    <thead>
+      <tr><th>字段</th><th>填什么</th><th>填错的后果</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k"><span>city</span></td><td><span>城市中文名，如 <code>成都</code></span></td><td><span>搜索页拼错，抓不到岗位</span></td></tr>
+      <tr><td class="k"><span>city_code</span></td><td><span>BOSS 地址栏 <code>city=</code> 后面那串数字；成都已内置</span></td><td><span>抓到别的城市的岗</span></td></tr>
+      <tr><td class="k"><span>direction</span></td><td><span>岗位关键词，1–3 个，如 <code>["短视频剪辑","后期制作"]</code></span></td><td><span>关键词太宽会捞回一堆不相干的岗</span></td></tr>
+      <tr><td class="k"><span>expect</span></td><td><span>期望月薪区间，单位 K，如 <code>[4,7]</code></span></td><td><span>看板里的「期望带」会画错位置</span></td></tr>
+      <tr><td class="k"><span>salary_floor</span></td><td><span>低于多少不投，单位 K；不填默认取 expect 下限</span></td><td><span>会捞回一堆 3K 的坑位</span></td></tr>
+      <tr><td class="k"><span>home.coord</span></td><td><span><code>[纬度, 经度]</code>，就是第 3 步那两个数</span></td><td><span>测不了通勤，看板全是「未实测」</span></td></tr>
+      <tr><td class="k"><span>max_commute</span></td><td><span>能接受的最远单程分钟数，默认 90</span></td><td><span>太宽会把通勤两小时的岗也留下</span></td></tr>
+      <tr><td class="k"><span>skills</span></td><td><span>会的工具，如 <code>["剪映","PR"]</code></span></td><td><span>匹配分全是 0，分不出先后</span></td></tr>
+      <tr><td class="k"><span>boosts</span></td><td><span>想加权的方向，如 <code>["短剧","双休"]</code></span></td><td><span>排序不会偏向你真正想要的</span></td></tr>
+      <tr><td class="k"><span>commute</span></td><td><span>先留空 <code>{}</code>，第三步测完再填</span></td><td><span>留空不影响跑，只是先出「待测版」</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="k">不要手写 config.json</span>
+    那是脚本编译出来的中间产物。口径要改，改 <code>profile.json</code> 再跑一次 setup，改脚本反而会让下一次升级覆盖掉你的手改。
+  </div>
+
+  <p>有条件的话，把简历也放在手边。它不会被喂进脚本，但决定两件事：哪些技能该加分、某个岗位的门槛你到底够不够得着。</p>
+</section>
+
+<!-- ===== STEP 3 ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">05</div>
+    <div>
+      <div class="step-title">测通勤</div>
+      <div class="step-sub">只记真实查到的分钟数，不许估</div>
+    </div>
+  </div>
+
+  <p>按你要投的片区，逐个查一次「从住处到该片区」的公交耗时。片区不用很细，一个片区挑一栋代表性写字楼当终点就行。</p>
+
+  <ol class="flow">
+    <li><b>起点填住处</b>：用第 3 步的坐标，别用「XX地铁站」代替。</li>
+    <li><b>终点选片区</b>：比如「华阳」「孵化园」，挑该片区一栋写字楼。</li>
+    <li><b>选公交/地铁模式</b>：看单程总时长，含步行和换乘。</li>
+    <li><b>记下来</b>：写进 <code>profile.json</code> 的 <code>commute</code>，如 <code>{"华阳": 30, "孵化园": 48}</code>。</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="k">铁律：只写实测值</span>
+    按直线距离估出来的分钟数没有任何意义——同样 8 公里，有地铁和没地铁能差 40 分钟。估出来的数字只会让你在面试路上迟到，或者错过一个其实很近的好岗位。
+  </div>
+
+  <p>起步测 3–5 个主片区就够，剩下的等你看到新岗位再补。没测过的片区不会让看板崩掉，它们会被标成「待测通勤」排在后面，提醒你去查。</p>
+</section>
+
+<!-- ===== 跑起来 ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">→</div>
+    <div>
+      <div class="step-title">五件事做完，三条命令跑完</div>
+      <div class="step-sub">采集和读 JD 需要能操作浏览器，其余都是本地脚本</div>
+    </div>
+  </div>
+
+<pre><span class="c"># 口径：画像 → 筛选规则</span>
+python3 scripts/setup.py --profile profile.json --out config.json
+
+<span class="c"># 筛选打分（通勤没测完时，务必带这个开关，否则是空表）</span>
+python3 scripts/match.py --raw raw/raw_日期.json --jd raw/jd_日期.json \
+  --config config.json --out 台账.csv <span class="g">--allow-unknown-commute</span>
+
+<span class="c"># 出看板：HTML + PNG</span>
+python3 scripts/render_board.py --data jobs.json --out ./看板 --png</pre>
+</section>
+
+<!-- ===== 判定 ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">✓</div>
+    <div>
+      <div class="step-title">怎么算跑通了</div>
+      <div class="step-sub">五条都对上，才算真的能用</div>
+    </div>
+  </div>
+  <ul class="checks">
+    <li><span class="box"></span><span>搜索结果页能看到岗位卡片成行出现，不是只有二维码</span></li>
+    <li><span class="box"></span><span>setup 输出的提示里，不再出现「通勤表是空的」</span></li>
+    <li><span class="box"></span><span>match 的统计里「待测通勤」为 0，「可投」是个你愿意投的非零数字</span></li>
+    <li><span class="box"></span><span>看板里随手点两张卡，能跳到 BOSS 原帖</span></li>
+    <li><span class="box"></span><span>看板里有「按这个顺序投」的结论，而不只是一堆数据</span></li>
+  </ul>
+</section>
+
+<!-- ===== 坑 ===== -->
+<section class="step">
+  <div class="step-head">
+    <div class="big">?</div>
+    <div>
+      <div class="step-title">六个最常见的卡点</div>
+      <div class="step-sub">按这个顺序排查，基本不卡</div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>现象</th><th>原因</th><th>怎么修</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k"><span>看板是空的</span></td><td><span>通勤表为空，又没加开关</span></td><td><span>加 <code>--allow-unknown-commute</code> 先出待测版</span></td></tr>
+      <tr><td class="k"><span>匹配分全是 0</span></td><td><span><code>skills</code> 和 <code>boosts</code> 都是空的</span></td><td><span>填上自己会的工具，重跑 setup</span></td></tr>
+      <tr><td class="k"><span>所有岗位都「过远」</span></td><td><span>经纬度写反了</span></td><td><span>纬度两位数、经度三位数，换回来</span></td></tr>
+      <tr><td class="k"><span>setup 报缺 city_code</span></td><td><span>内置表里没有这个城市</span></td><td><span>BOSS 切到该城市，复制地址栏 <code>city=</code> 的数字</span></td></tr>
+      <tr><td class="k"><span>只显示「加载中」</span></td><td><span>没登录，或用了普通请求抓页面</span></td><td><span>扫码登录；采集走浏览器，别用 HTTP 请求</span></td></tr>
+      <tr><td class="k"><span>中文变成方框</span></td><td><span>系统缺中文字体</span></td><td><span>装 Noto Sans CJK 或任意中文字体</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <div class="row">
+    <div>
+      <b>求职岗位看板 · 开工指南</b><br>
+      对应版本 v3（下载即提示交简历、登录 BOSS）
+    </div>
+    <div style="text-align:right">
+      完整流程见 <code>references/onboarding.md</code><br>
+      下载与更新：github.com/yzhi45920-dot/job-hunt-board
+    </div>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
