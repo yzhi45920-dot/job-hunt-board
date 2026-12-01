@@ -16,6 +16,29 @@ description: 把招聘平台（如 BOSS 直聘）的岗位搜索结果，筛成�
 
 ## 工作流
 
+### 第 0 步 先拿到用户画像（没有画像不要开跑）
+
+本技能不预设任何人。开始前必须先有 `profile.json`，缺了就**问用户**，不要替他假设"大概住市中心""应该会剪映"：
+
+1. 目标城市 + 岗位方向（1-3 个关键词）
+2. 期望薪资区间 + 薪资下限（低于多少不投）
+3. **住处**——要具体到小区，并让他提供经纬度；这是通勤实测的起点，没有它就判断不了通勤
+4. 能接受的最远单程通勤（分钟）
+5. 会什么工具、做过什么项目（决定哪些技能加分）
+6. 简历：用户上传了就读取要点（学校、专业、实习、作品、会用的软件）；没有简历就靠 1-5 问出来
+
+拿到画像后编译成筛选口径，**不要手写 config.json**：
+
+```bash
+python3 scripts/setup.py --template                                # 首次：生成模板
+python3 scripts/setup.py --profile profile.json --out config.json  # 编译口径 + 列出还缺什么
+```
+
+`setup.py` 会把画像翻译成关键词、薪资下限、通勤分档阈值、加分规则，并在输出的 `提示` 里说明还差什么（通常是"通勤表是空的"）。
+口径变了改 `profile.json` 重跑，不要改脚本。
+
+完整的上手流程与卡点排查见 [references/onboarding.md](references/onboarding.md)。
+
 ### 第 1 步 采集列表
 
 按目标城市和岗位方向拼接搜索页，逐关键词取首页，合并去重。BOSS 直聘的地址模板、选择器、薪资字符解码方式、翻页失效等细节见 [references/pitfalls.md](references/pitfalls.md)，不要凭记忆写选择器。
@@ -37,11 +60,14 @@ python3 scripts/match.py --raw raw/raw_YYYYMMDD.json --jd raw/jd_YYYYMMDD.json \
 
 脚本负责薪资解码与区间解析、硬门槛剔除、关键词命中、匹配分（0-6）、通勤分档、跨天去重、追加写表。筛选口径读 `--config` 指向的配置；口径变了改配置，不要改脚本。
 
+**通勤还没测完时加 `--allow-unknown-commute`**：未实测片区的岗位不剔除，状态记「待测通勤」，排在可投后面。
+第一次给用户出结果时一定要带这个开关，否则通勤表为空 = 空看板，用户会以为工具坏了。
+
 ### 第 4 步 通勤实测
 
 用地图工具的公交路线规划（`route_plan_v2`，mode=transit），起点固定用住处坐标，逐片区取真实耗时。
 
-铁律：**只写实测值**。没实测的片区要么去查，要么标"未实测"，禁止按直线距离估算分钟数。查过的片区记进 `references/config.md` 的通勤表，下次直接复用。
+铁律：**只写实测值**。没实测的片区要么去查，要么标"未实测"，禁止按直线距离估算分钟数。测过的片区写回 `profile.json` 的 `commute`，重跑 `setup.py` 自动带进 config，下次直接复用。
 
 ### 第 5 步 出看板
 
@@ -66,6 +92,7 @@ python3 scripts/render_board.py --data jobs.json --out ./看板 --png
 
 ## 交付前自查
 
+- [ ] 跑之前有 `profile.json`，`config.json` 由 `setup.py` 生成而不是手写
 - [ ] 每条岗位都有 `href`，随手点两张确认能打开
 - [ ] 通勤数字都能对应到一次真实查询
 - [ ] 被剔除的岗位有原因记录，数量对得上
@@ -74,8 +101,10 @@ python3 scripts/render_board.py --data jobs.json --out ./看板 --png
 
 ## 参考文件
 
+- [references/onboarding.md](references/onboarding.md) — 新人上手：要准备什么、五步跑通、卡点排查
 - [references/pitfalls.md](references/pitfalls.md) — 采集与判断的踩坑清单
-- [references/config.md](references/config.md) — 筛选口径与通勤实测表模板
+- [references/config.md](references/config.md) — 筛选口径字段说明 + 通勤实测表模板
 - [assets/example_jobs.json](assets/example_jobs.json) — `jobs.json` 完整示例
+- [assets/profile.example.json](assets/profile.example.json) — 用户画像模板（`setup.py --template` 生成）
 - `scripts/match.py` — 解码、筛选、打分、去重
 - `scripts/render_board.py` — 渲染 HTML/PNG 看板

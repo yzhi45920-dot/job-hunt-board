@@ -1,6 +1,13 @@
-# 筛选口径与通勤表（模板）
+# 筛选口径与通勤表（字段说明）
 
-把本文件复制成实际使用的 `config.json`，按城市和求职方向改。口径变了改这里，不改脚本。
+`config.json` **由 `scripts/setup.py` 从 `profile.json` 编译生成**，不要手写、也不要把用户的画像硬编进这里：
+
+```bash
+python3 scripts/setup.py --profile profile.json --out config.json
+```
+
+本文件保留两件事：一是各字段的含义（下面这段就是一份完整样例，看懂字段用），二是没有画像时手动兜底的写法。
+口径变了改 `profile.json` 重跑 setup，不要改脚本。
 
 ```json
 {

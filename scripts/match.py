@@ -4,6 +4,11 @@
 
 用法：
   python3 match.py --raw raw.json --config config.json --out 岗位台账.csv [--jd jd.json]
+                   [--allow-unknown-commute]
+
+  --allow-unknown-commute  通勤还没测完时用：未实测片区的岗位不剔除，
+                           状态记为「待测通勤」，排在可投之后。第一次上手必用，
+                           否则通勤表为空的结果是一张空表。
 
 输入：
   raw.json   列表，元素含 name / company / area / salary / tags / href
@@ -95,6 +100,8 @@ def main():
     ap.add_argument("--config", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--date", default=dt.date.today().isoformat())
+    ap.add_argument("--allow-unknown-commute", action="store_true",
+                    help="通勤未实测的岗位保留为「待测通勤」，不剔除")
     a = ap.parse_args()
 
     config = json.load(open(a.config, encoding="utf-8"))
@@ -114,7 +121,7 @@ def main():
                     seen.add(row["链接"])
 
     rows = []
-    stats = {"total": len(raw), "new": 0, "dupe": 0, "out": 0, "ok": 0}
+    stats = {"total": len(raw), "new": 0, "dupe": 0, "out": 0, "ok": 0, "unknown": 0}
     for job in raw:
         href = job.get("href", "")
         if href in seen:
@@ -136,14 +143,17 @@ def main():
             reason = "薪资无法解析"
         elif hi < floor:
             reason = f"薪资上限低于 {floor}K"
-        elif minutes is None:
+        elif minutes is None and not a.allow_unknown_commute:
             reason = "区域未实测通勤"
-        elif minutes > config.get("commute_far_max", 90):
+        elif minutes is not None and minutes > config.get("commute_far_max", 90):
             reason = f"单程 {minutes} 分钟，过远"
 
         if reason:
             stats["out"] += 1
             status = "剔除"
+        elif minutes is None:
+            stats["unknown"] += 1
+            status = "待测通勤"
         else:
             stats["ok"] += 1
             status = "可投"
@@ -162,7 +172,7 @@ def main():
             "链接": href,
         })
 
-    order = {"可投": 0, "剔除": 1}
+    order = {"可投": 0, "待测通勤": 1, "剔除": 2}
     rows.sort(key=lambda r: (order[r["状态"]],
                              int(re.findall(r"\d+", r["通勤"])[0]) if re.findall(r"\d+", r["通勤"]) else 999,
                              -int(r["匹配分"])))
@@ -174,8 +184,9 @@ def main():
             w.writeheader()
         w.writerows(rows)
 
-    print(json.dumps({"统计": stats, "可投": stats["ok"], "剔除": stats["out"],
-                      "输出": os.path.abspath(a.out)}, ensure_ascii=False, indent=2))
+    print(json.dumps({"统计": stats, "可投": stats["ok"], "待测通勤": stats["unknown"],
+                      "剔除": stats["out"], "输出": os.path.abspath(a.out)},
+                     ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

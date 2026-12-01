@@ -23,8 +23,29 @@
 招聘 App 的岗位列表信息密度极低：通勤多远、给多少钱、到底干什么，全靠一条条点进去猜。
 这套流程把**决策所需的信息压到一屏**里，并且剔除掉标题写着"剪辑"、实际在卖房或做数据标注的坑位，最后给出"按这个顺序投"的结论。
 
-## 工作流（5 步）
+## 别人怎么用：填一份画像，出你自己的看板
 
+这套东西不预设任何人——不在脚本里写死城市、薪资、技能。换人用，只换一份 `profile.json`：
+
+```bash
+python3 scripts/setup.py --template                    # 生成 profile.example.json
+cp profile.example.json profile.json                   # 按自己的情况改这 6 项
+python3 scripts/setup.py --profile profile.json --out config.json
+```
+
+`profile.json` 里必须填的是：**城市 + 岗位方向、期望薪资、住处经纬度、能接受的最远通勤、自己会的工具**。
+`setup.py` 会把它们翻译成筛选口径（关键词、薪资下限、通勤分档阈值、加分规则），并直接列出「还差什么」。
+
+简历的作用在两头：定加分规则（你剪过短剧，短剧类岗位就加分），以及读 JD 时判断门槛够不够得着——它不是脚本的输入，缺了也能跑，就是匹配分会全是 0。
+
+第一次跑没有通勤数据很正常，`match.py` 加 `--allow-unknown-commute` 先出一版「待测通勤」看板，测完再出正式版。
+**不加这个参数、通勤表又为空，结果是一张空表**——这是新人最常踩的坑。
+
+完整的准备清单、五步跑通、卡点排查见 [`references/onboarding.md`](references/onboarding.md)。
+
+## 工作流（6 步）
+
+0. **填画像** — `profile.json` + `setup.py` 编译出 `config.json`，口径一律由脚本生成，不手写。
 1. **采集列表** — 按城市 + 岗位方向拼搜索页，逐关键词取首页，合并去重。
 2. **读 JD** — 打开详情页，用不超过 40 字写清"这岗位实际做什么"，识别包装话术，剔除销售/标注/拉注册类岗位。
 3. **打分筛选** — `match.py` 负责薪资解码与区间解析、硬门槛剔除、关键词命中、匹配分（0–6）、通勤分档、跨天去重。
@@ -34,11 +55,16 @@
 ## 快速开始
 
 ```bash
-# 1. 筛选 + 打分（口径写在 config.json，不要改脚本）
-python3 scripts/match.py --raw raw/raw_YYYYMMDD.json --jd raw/jd_YYYYMMDD.json \
-  --config config.json --out jobs_YYYYMMDD.csv
+# 0. 画像 → 口径
+python3 scripts/setup.py --profile profile.json --out config.json
 
-# 2. 出看板（HTML + PNG）
+# 1-2. 采集 + 读 JD 产出 raw/raw_YYYYMMDD.json 与 raw/jd_YYYYMMDD.json（走浏览器，见 references/pitfalls.md）
+
+# 3. 筛选 + 打分（通勤没测完时加 --allow-unknown-commute）
+python3 scripts/match.py --raw raw/raw_YYYYMMDD.json --jd raw/jd_YYYYMMDD.json \
+  --config config.json --out 台账_YYYYMMDD.csv --allow-unknown-commute
+
+# 4. 出看板（HTML + PNG）
 python3 scripts/render_board.py --data jobs.json --out ./看板 --png
 ```
 
@@ -53,13 +79,16 @@ job-hunt-board/
 │   ├── doubao.yaml              # 豆包技能元信息
 │   └── openai.yaml
 ├── assets/
-│   └── example_jobs.json        # jobs.json 完整示例（15 条真实岗位）
+│   ├── example_jobs.json        # jobs.json 完整示例（15 条真实岗位）
+│   └── profile.example.json     # 用户画像模板（setup.py --template 生成）
 ├── docs/
 │   └── board-preview.png        # 看板成品预览图
 ├── references/
-│   ├── config.md                # 筛选口径 + 通勤实测表模板
+│   ├── onboarding.md            # 新人上手：准备什么、五步跑通、卡点排查
+│   ├── config.md                # 筛选口径字段说明 + 通勤实测表
 │   └── pitfalls.md              # 采集与判断的踩坑清单
 └── scripts/
+    ├── setup.py                 # 画像 → 筛选口径（profile.json → config.json）
     ├── match.py                 # 解码 / 筛选 / 打分 / 去重
     └── render_board.py          # 渲染 HTML / PNG 看板
 ```
