@@ -11,6 +11,13 @@
 | `看板.html` | 卡片式看板，每张卡可点击跳转原招聘页，可离线双击打开 |
 | `看板.png` | 同版式图片，便于发微信或贴群 |
 
+## 看板长这样
+
+[<img src="docs/board-preview.png" width="620" alt="成都短视频剪辑岗看板预览">](docs/board-preview.png)
+
+> 一屏 15 个岗位：通勤徽章、薪资条（浅黄是期望区间 4–7K）、6 个匹配点、需求一句、状态与"原帖 ↗"。
+> 可直接投的前 7 个标了顺位，右侧结论卡给出"按这个顺序投"。整张卡可点击，直接跳 BOSS 原帖。
+
 ## 它解决什么问题
 
 招聘 App 的岗位列表信息密度极低：通勤多远、给多少钱、到底干什么，全靠一条条点进去猜。
@@ -47,6 +54,8 @@ job-hunt-board/
 │   └── openai.yaml
 ├── assets/
 │   └── example_jobs.json        # jobs.json 完整示例（15 条真实岗位）
+├── docs/
+│   └── board-preview.png        # 看板成品预览图
 ├── references/
 │   ├── config.md                # 筛选口径 + 通勤实测表模板
 │   └── pitfalls.md              # 采集与判断的踩坑清单
